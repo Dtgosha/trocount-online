@@ -1,0 +1,9 @@
+
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav container"><div class="brand"><img src="assets/trocount-logo.png" alt="Trocount logo"><div><div class="name">TROCOUNT TECHNOLOGIES</div><div class="small">IT Solutions is Our Priority. Quality Guaranteed.</div></div></div></header>
+<section class="container"><div class="login-wrap"><div class="section-title">Admin Login</div><form onsubmit="login(event)"><input class="input" name="u" placeholder="admin" required style="margin-bottom:10px"><input class="input" type="password" name="p" placeholder="1234" required style="margin-bottom:10px"><div><button class="cta" type="submit">Login</button></div><div class="small" style="margin-top:8px">Use admin / 1234 for demo</div></form></div></section>
+<footer class="footer container"><div class="small">© 2025 Trocount Technologies</div></footer>
+<script>
+function login(e){ e.preventDefault(); const fd = new FormData(e.target); const u = fd.get('u'), p = fd.get('p'); if(u==='admin' && p==='1234'){ localStorage.setItem('trocount_admin','1'); window.location.href='admin.html'; } else alert('Invalid credentials'); }
+</script></body></html>

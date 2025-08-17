@@ -1,0 +1,22 @@
+
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirmation – Trocount</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav container"><div class="brand"><img src="assets/trocount-logo.png" alt="Trocount logo"><div><div class="name">TROCOUNT TECHNOLOGIES</div><div class="small">IT Solutions is Our Priority. Quality Guaranteed.</div></div></div><div class="actions"><a href="products.html">Shop</a><a href="rfq.html">Request a Quote</a><a class="admin" href="admin-login.html">Admin</a><a href="cart.html">Cart (<span data-cart-count>0</span>)</a><a class="cta" href="products.html">Continue Shopping</a></div></header>
+<section class="container"><div class="section-title">Order confirmed</div><div id="summary" class="notice">Loading...</div></section>
+<footer class="footer container"><div class="small">© 2025 Trocount Technologies</div></footer>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyByBRlur4S1evWPxIjWw_LReuz70WISA7Y",
+    authDomain: "trocount-store.firebaseapp.com",
+    projectId: "trocount-store",
+    storageBucket: "trocount-store.firebasestorage.app",
+    messagingSenderId: "826741618768",
+    appId: "1:826741618768:web:768224844550cde62ab955"
+  };
+  const app = initializeApp(firebaseConfig);
+  window.db = getFirestore(app);
+</script>
+<script src="app.js"></script>
+<script>document.addEventListener('DOMContentLoaded', function(){ const orders = JSON.parse(localStorage.getItem('trocount_orders')||'[]'); const o = orders.slice(-1)[0] || null; if(!o){ document.getElementById('summary').textContent='No order found'; return; } document.getElementById('summary').innerHTML = '<div><strong>Order ID:</strong> '+o.id+'</div><div class="small">Placed: '+new Date(o.date).toLocaleString()+'</div><ul>'+ o.items.map(i=>'<li>'+i.qty+' x '+i.name+' - $'+i.lineTotal.toFixed(2)+'</li>').join('') +'</ul><div><strong>Total:</strong> $'+o.total.toFixed(2) +'</div><div class="small">Estimated delivery: '+o.delivery+'</div>'; });</script></body></html>

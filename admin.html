@@ -1,0 +1,78 @@
+
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Panel</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav container"><div class="brand"><img src="assets/trocount-logo.png" alt="Trocount logo"><div><div class="name">TROCOUNT TECHNOLOGIES</div><div class="small">IT Solutions is Our Priority. Quality Guaranteed.</div></div></div><div class="actions"><a href="products.html">Shop</a><a href="index.html">Home</a><a class="cta" href="#" onclick="logout()">Logout</a></div></header>
+<section class="container"><div class="section-title">Admin Dashboard</div>
+<div class="toolbar"><button onclick="showTab('orders')">Orders</button><button onclick="showTab('rfqs')">RFQs</button><button onclick="showTab('products')">Products</button></div>
+<div id="tab-orders"><table class="table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th></tr></thead><tbody id="order-rows"></tbody></table></div>
+<div id="tab-rfqs" class="hidden"><table class="table"><thead><tr><th>RFQ</th><th>Date</th><th>Company</th><th>Contact</th><th>Phone</th><th>Items</th></tr></thead><tbody id="rfq-rows"></tbody></table></div>
+<div id="tab-products" class="hidden"><div class="notice">Add products (stored locally)</div><form id="prod-form" onsubmit="addProduct(event)" class="toolbar" style="flex-wrap:wrap"><input class="input" name="name" placeholder="Name" required><input class="input" name="brand" placeholder="Brand" required><input class="input" name="price" type="number" step="0.01" placeholder="Price USD" required><select class="input" name="category"><option value="laptops">Laptops</option><option value="printers">Printers</option><option value="accessories">Accessories</option><option value="phones">Phones</option><option value="networking">Networking</option><option value="storage">Storage</option><option value="monitors">Monitors</option></select><select class="input" name="delivery"><option>1 day</option><option>2 days</option><option>3 days</option></select><input class="input" name="warranty" placeholder="Warranty"><input class="input" name="image" placeholder="Image path or URL"><input class="input" name="specs" placeholder="Specs"><button class="cta" type="submit">Add Product</button></form><table class="table"><thead><tr><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th>Specs</th><th>Image</th><th></th></tr></thead><tbody id="prod-rows"></tbody></table></div>
+</section>
+<footer class="footer container"><div class="small">© 2025 Trocount Technologies</div></footer>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyByBRlur4S1evWPxIjWw_LReuz70WISA7Y",
+    authDomain: "trocount-store.firebaseapp.com",
+    projectId: "trocount-store",
+    storageBucket: "trocount-store.firebasestorage.app",
+    messagingSenderId: "826741618768",
+    appId: "1:826741618768:web:768224844550cde62ab955"
+  };
+  const app = initializeApp(firebaseConfig);
+  window.db = getFirestore(app);
+</script>
+<script src="app.js"></script>
+<script>
+if(localStorage.getItem('trocount_admin')!=='1') location.href='admin-login.html';
+function logout(){ localStorage.removeItem('trocount_admin'); window.location.href='index.html'; }
+function showTab(id){ document.getElementById('tab-orders').classList.add('hidden'); document.getElementById('tab-rfqs').classList.add('hidden'); document.getElementById('tab-products').classList.add('hidden'); document.getElementById('tab-'+id).classList.remove('hidden'); if(id==='orders') renderOrders(); if(id==='rfqs') renderRFQs(); if(id==='products') renderProductsAdmin(); }
+function renderOrders(){
+  const rows = document.getElementById('order-rows');
+  if(!rows) return;
+  rows.innerHTML = '<tr><td colspan="6">Loading orders...</td></tr>';
+  (async () => {
+    let orders = [];
+    if (window.db){
+      try{
+        const { getDocs, collection } = await import('https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js');
+        const snap = await getDocs(collection(window.db, 'orders'));
+        snap.forEach(d => orders.push({ id: d.id, ...d.data() }));
+        orders.sort((a,b)=> new Date(b.date||0) - new Date(a.date||0));
+      }catch(e){ console.error('Failed to fetch Firestore orders', e); }
+    }
+    if(!orders || orders.length === 0){
+      try { orders = loadOrders(); } catch(e){ orders = []; }
+    }
+    function computeTotal(o){
+      try {
+        if(Array.isArray(o.items)) {
+          return o.items.reduce((sum,i)=> sum + (i.lineTotal || (i.price||0) * (i.qty||i.quantity||1)), 0);
+        }
+      } catch(e){}
+      return o.total && typeof o.total === 'number' ? o.total : (o.total && o.total.amount) || 0;
+    }
+    rows.innerHTML = (orders||[]).map(o => {
+      const t = computeTotal(o);
+      const cust = o.customer || {};
+      const pay = o.payment || {};
+      const d = o.date ? (new Date(o.date)).toISOString().replace('T',' ').slice(0,19) : '';
+      return '<tr>'
+        + '<td>'+(o.id||'')+'</td>'
+        + '<td>'+(cust.name||cust.Name||'')+'</td>'
+        + '<td>'+(cust.phone||cust.Phone||'')+'</td>'
+        + '<td>'+ d +'</td>'
+        + '<td>$'+ t.toFixed(2) +'</td>'
+        + '<td>'+(pay.method||'')+' - '+(pay.status||'')+'</td>'
+      + '</tr>';
+    }).join('');
+  })();
+} rows.innerHTML = orders.map(o=>{ const items = o.items.map(i=> i.qty + '× '+ i.name).join(', '); const cust = o.customer.name + ' ('+o.customer.phone+')'; return '<tr><td>'+o.id+'</td><td>'+ new Date(o.date).toLocaleString() +'</td><td>'+cust+'</td><td>'+items+'</td><td>$'+o.total.toFixed(2)+'</td><td>'+o.payment.method+' - '+o.payment.status+'</td></tr>'; }).join(''); }
+function renderRFQs(){ const rows=document.getElementById('rfq-rows'); const rfqs=JSON.parse(localStorage.getItem('trocount_rfqs')||'[]'); if(rfqs.length===0){ rows.innerHTML='<tr><td colspan="6" class="small">No RFQs yet</td></tr>'; return; } rows.innerHTML = rfqs.map(r=> '<tr><td>'+r.id+'</td><td>'+ new Date(r.date).toLocaleString() +'</td><td>'+r.company+'</td><td>'+r.name+' / '+r.email+'</td><td>'+r.phone+'</td><td>'+ (r.items||'') +'</td></tr>' ).join(''); }
+function getCustom(){ try{ return JSON.parse(localStorage.getItem('trocount_custom_products')||'[]'); }catch{return [];} }
+function addProduct(e){ e.preventDefault(); const fd=new FormData(document.getElementById('prod-form')); const p=Object.fromEntries(fd.entries()); p.id='c_'+Math.random().toString(36).slice(2,8); p.price = +p.price; const list = getCustom(); list.push(p); localStorage.setItem('trocount_custom_products', JSON.stringify(list)); document.getElementById('prod-form').reset(); renderProductsAdmin(); }
+function renderProductsAdmin(){ const rows=document.getElementById('prod-rows'); const list = getCustom(); if(list.length===0){ rows.innerHTML='<tr><td colspan="7" class="small">No custom products</td></tr>'; return; } rows.innerHTML = list.map(p=>'<tr><td>'+p.name+'</td><td>'+p.brand+'</td><td>'+p.category+'</td><td>$'+(+p.price).toFixed(2)+'</td><td>'+ (p.specs||'') +'</td><td>'+ (p.image||'') +'</td><td><button onclick="removeCustom(\''+p.id+'\')">Remove</button></td></tr>').join(''); }
+function removeCustom(id){ const list = getCustom().filter(x=>x.id!==id); localStorage.setItem('trocount_custom_products', JSON.stringify(list)); renderProductsAdmin(); }
+document.addEventListener('DOMContentLoaded', function(){ showTab('orders'); });
+</script></body></html>

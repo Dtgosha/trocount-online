@@ -1,0 +1,25 @@
+
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paynow – Demo</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav container"><div class="brand"><img src="assets/trocount-logo.png" alt="Trocount logo"><div><div class="name">TROCOUNT TECHNOLOGIES</div><div class="small">IT Solutions is Our Priority. Quality Guaranteed.</div></div></div><div class="actions"><a href="products.html">Shop</a><a href="rfq.html">Request a Quote</a><a class="admin" href="admin-login.html">Admin</a><a href="cart.html">Cart (<span data-cart-count>0</span>)</a><a class="cta" href="checkout.html">Checkout</a></div></header>
+<section class="container"><div class="section-title">Paynow (Demo)</div><div class="notice">This is a simulated payment flow for demo purposes.</div>
+<div style="margin-top:12px"><button class="cta" onclick="simulate('EcoCash')">Pay with EcoCash</button><button class="button" onclick="simulate('Card')">Pay with Card</button><button class="button" onclick="simulate('COD')">Cash on Delivery</button></div></section>
+<footer class="footer container"><div class="small">© 2025 Trocount Technologies</div></footer>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyByBRlur4S1evWPxIjWw_LReuz70WISA7Y",
+    authDomain: "trocount-store.firebaseapp.com",
+    projectId: "trocount-store",
+    storageBucket: "trocount-store.firebasestorage.app",
+    messagingSenderId: "826741618768",
+    appId: "1:826741618768:web:768224844550cde62ab955"
+  };
+  const app = initializeApp(firebaseConfig);
+  window.db = getFirestore(app);
+</script>
+<script src="app.js"></script>
+<script>
+function simulate(method){ const customer = JSON.parse(sessionStorage.getItem('trocount_customer')||'null'); if(!customer){ alert('Session expired'); location.href='checkout.html'; return; } placeOrder(customer, { method:'Paynow '+method, status:'PAID DEMO' }); sessionStorage.removeItem('trocount_customer'); location.href='confirmation.html'; }
+</script></body></html>
